@@ -1,43 +1,68 @@
-# mathgame
+## Demo
 
-Turn-based dungeon math RPG for 5th graders. TypeScript throughout: Express backend in `backend/`, Vite frontend in `frontend/` (entry page: `index.html` at the repo root).
+https://github.com/user-attachments/assets/992c68b7-1be1-4ca1-b885-f707121d1cd6
+
+# Math Dungeon
+
+Turn-based dungeon math RPG for 5th graders. TypeScript throughout, drawn with [Konva](https://konvajs.org/) and built with Vite. The whole game runs in the browser: `index.html` at the repo root loads `src/main.ts`, and the screens in `src/` call the game logic in `backend/` directly. No server is needed.
 
 ```
 npm install
-npm run dev:backend    # Express API on http://localhost:3000
-npm run dev:frontend   # game in the browser on http://localhost:5173 (forwards /api to the backend)
+npm run dev            # game in the browser on http://localhost:5173
 npm test               # Vitest
 npm run typecheck      # TypeScript errors across the whole project
+npm run build          # production build into dist/
 ```
+
+Adding `?potion` to the URL skips straight to the potion lab, for testing.
 
 ## Sprint 1 (main game only)
 
 | Area | Owner | Files |
 |---|---|---|
-| Equations | Oliver | `backend/equations/*`, `tests/equations.test.ts` |
-| Combat | David | `backend/game/Combat.ts`, `Monster.ts`, `BasicMonster.ts`, `backend/routes/combat.ts`, `frontend/src/CombatUI.ts`, `GameOverUI.ts`, `tests/combat.test.ts` |
-| Level map + player | Sally | `backend/game/Level.ts`, `LevelNode.ts`, `GameManager.ts`, `Player.ts`, `backend/routes/runs.ts`, `frontend/src/LevelMapUI.ts`, `tests/level.test.ts`, `tests/player.test.ts` |
-| Rest | Lianshi | `backend/game/RestStop.ts`, `backend/routes/rest.ts`, `frontend/src/RestUI.ts`, `tests/rest.test.ts` |
-| Wrong-answer popup | Arushi | `frontend/src/wrongAnswerExplanationPopUp.ts`, `tests/wrongAnswer.test.ts` |
-| Explanations | Darsh | `backend/equations/WrongAnswerExplanation.ts` + `getExplanation()` in each equation, `tests/explanations.test.ts` |
-| UI | Ryan | `index.html`, `frontend/styles.css`, `frontend/src/main.ts`, `TitleScreenUI.ts` |
+| Hints | Arushi | `backend/equations/hints/hint.ts`, `LongMultiplicationHint.ts`, `LongDivisionHint.ts`, `backend/equations/equationUtils.ts`, `frontend/src/hintPopUp/model/HintPopUpModel.ts`, `view/HintPopUpView.ts`, `controller/HintPopUpController.ts`, `tests/hints.test.ts` |
+| Wrong Answer Explanations (worked solutions and Konva popup UI) | Darsh | Solutions: `backend/equations/wrongAnswerExplanation/wrongAnswerExplanation.ts`, `LongMultiplicationExplanation.ts`, `LongDivisionExplanation.ts`. Popup UI: `frontend/src/wrongAnswerExplanationPopUp/model/WrongAnswerPopUpModel.ts`, `view/WrongAnswerPopUpView.ts`, `controller/WrongAnswerPopUpController.ts`. Tests: `tests/explanations.test.ts` |
+| Combat | David | `backend/game/Combat.ts`, `Monster.ts`, `BasicMonster.ts`, `src/screens/CombatMainScreen/CombatMainScreenController.ts`, `CombatMainScreenModel.ts`, `CombatMainScreenView.ts`, `src/screens/GameOverScreen/*`, `tests/combat.test.ts`, `tests/gameOverScreen.test.ts` |
+| Rest | Lianshi | `backend/game/RestStop.ts`, `src/screens/RestScreen/*`, `tests/rest.test.ts` |
+| Equations | Oliver | `backend/equations/RandomEquation.ts`, `MultiplicationEquation.ts`, `DivisionEquation.ts`, `MultiOperationEquation.ts`, `EquationFactory.ts`, `tests/equations.test.ts` |
+| UI | Ryan | `index.html`, `src/main.ts`, `src/types.ts`, `src/constants.ts`, `src/screens/TitleScreen/*` |
+| Level map + player | Sally | `backend/game/Level.ts`, `LevelNode.ts`, `GameManager.ts`, `Player.ts`, `src/screens/LevelMapScreen/*`, `tests/level.test.ts`, `tests/player.test.ts` |
 
-Shared: `backend/app.ts`, `backend/server.ts`, `backend/game/runStore.ts`, `GameState.ts`, `Health.ts`, `frontend/src/api.ts`, `tests/routes.test.ts`.
+Shared: `backend/game/GameState.ts`, `Health.ts`.
 
 ## Sprint 2 (rest minigames, potions, leaderboard)
 
-New files hold only a header comment naming the owner, the same as the Sprint 1 skeleton. Task checklists and estimates are in [SPRINT2.md](SPRINT2.md). UI for all new screens: Ryan.
+Task checklists and estimates are in [SPRINT2.md](SPRINT2.md). UI for the new screens: Ryan, except the upgrade minigame (Darsh).
 
 | Story | Owner | Files |
 |---|---|---|
-| Upgrade minigame (60 s times tables, one upgrade per level) | David | `backend/equations/EquationFactory.ts` (Oliver’s upgrade generator), `backend/game/UpgradeMinigame.ts`, `src/screens/UpgradeMinigameScreen/*`, `tests/upgrade.test.ts` |
-| Potion lab: solve a PEMDAS equation | Sally (lab logic), Oliver (equations) | Sally: `backend/game/PotionLab.ts`, `src/screens/PotionLabScreen/*`, `tests/potionLab.test.ts`. Oliver: `backend/equations/PemdasEquation.ts` (its tests go in `tests/equations.test.ts`) |
-| Potion lab: right answer brews a potion | Oliver | `backend/game/Potion.ts`, `backend/game/Inventory.ts`, `tests/potions.test.ts` |
-| Use potions in battle | Arushi | `src/screens/CombatMainScreen/PotionPopUpView.ts`, `CombatMainScreenController.ts`, `CombatMainScreenView.ts`, `tests/potionCombat.test.ts` |
-| Leaderboard | Darsh | `backend/game/Leaderboard.ts`, `backend/routes/leaderboard.ts`, `src/screens/LeaderboardScreen/*`, `tests/leaderboard.test.ts` |
-| Rest menu | Lianshi | `src/screens/RestScreen/*`, `tests/restMenu.test.ts` |
+| Use potions in battle | Arushi | `src/screens/CombatMainScreen/PotionPopUpView.ts`, `CombatMainScreenController.ts`, `CombatMainScreenView.ts`, `usePotion()` in `backend/game/Combat.ts`, `tests/potionCombat.test.ts` |
+| Leaderboard | Darsh | `backend/game/Leaderboard/FloorLeaderboard.ts`, `src/GameSession.ts` (records each finished game), `src/screens/LeaderboardScreen/*`, `tests/leaderboard.test.ts` |
+| Upgrade minigame (60 s times tables, one upgrade per level) | Darsh (frontend), David (backend) | Darsh: `src/screens/UpgradeMinigameScreen/*`, `tests/upgradeScreen.test.ts`. David: `backend/game/UpgradeMinigame.ts`, `backend/game/UpgradeManager.ts`, `backend/equations/EquationFactory.ts` (Oliver’s upgrade generator), `tests/upgrade.test.ts`, `tests/upgradeManager.test.ts`, `tests/upgradeEquation.test.ts` |
+| Rest menu | Lianshi | `backend/game/RestMenu.ts`, `src/screens/RestScreen/*`, `tests/restMenu.test.ts` |
+| Potion lab: right answer brews a potion | Oliver | `backend/game/Potion.ts`, the `inventory` array in `backend/game/Player.ts` |
+| Potion lab: solve a PEMDAS equation | Oliver (equations), Sally (lab logic) | Oliver: `backend/equations/MultiOperationEquation.ts` (its tests are in `tests/equations.test.ts`). Sally: `backend/game/PotionLab.ts`, `src/screens/PotionLabScreen/*`, `tests/potionLab.test.ts` |
 
-Shared files Sprint 2 will touch: `backend/game/GameState.ts` (potion inventory, upgrade claimed this level), `backend/game/Player.ts` (healing, stat upgrades), `src/types.ts` and `src/main.ts` (new screens).
+Shared files Sprint 2 touched: `backend/game/GameState.ts` (upgrade minigame, potion lab, fight in progress), `backend/game/Player.ts` (potion inventory, healing, stat upgrades), `src/types.ts` and `src/main.ts` (new screens), `src/GameSession.ts`.
+
+## Sprint 3 (bug fixes, music, better UI)
+
+Bugs were fixed across the game, and it was made more fun with music, sound effects and a better UI. New features that the Sprint 1 and Sprint 2 tables don't cover:
+
+| Feature | Owner | Files |
+|---|---|---|
+| Character art in combat | Arushi | `public/player.png`, `enemy.png` |
+| Level map art | Arushi | `public/icon_swords.png`, `icon_campfire.png`, `icon_stairs.png` |
+| PEMDAS explanation for wrong answers in the potion lab | Darsh | `backend/equations/wrongAnswerExplanation/PemdasExplanation.ts` |
+| End Game button with confirmation | David | `src/EndGameButton.ts`, `src/EndGameConfirmationView.ts`, `tests/endGameButton.test.ts` |
+| Combat runs in the browser (keyboard input, fight kept when switching screens) | David | `src/screens/CombatMainScreen/CombatMainScreenController.ts`, `src/GameSession.ts`, `tests/localCombat.test.ts` |
+| More game-logic tests | David | `tests/basicMonster.test.ts`, `tests/gameManager.test.ts` |
+| Player health bar on every screen | Lianshi | `src/PlayerHealthBar.ts`, `tests/playerHealthBar.test.ts` |
+| Title screen art | Ryan | `public/logo.png`, `New Game.png`, `Leaderboard.png` |
+| Potion lab art | Ryan | `public/Potion.png` |
+| Sound effects in combat | Ryan | `public/punch.mp3`, `click.mp3` (the click is also used on the other screens) |
+| Sound effects in the potion lab | Ryan | `public/boom.mp3`, `magic.mp3`, `bubbling.mp3`, `fizzing.mp3` |
+| Background music | Sally | `src/BackgroundMusic.ts`, `public/battle_bgm_intro.mp3`, `battle_bgm.ogg`, `map_bgm_intro.ogg`, `map_bgm.ogg`, `rest_bgm_intro.ogg`, `rest_bgm.ogg` |
 
 ## Git workflow
 
@@ -52,61 +77,73 @@ Shared files Sprint 2 will touch: `backend/game/GameState.ts` (potion inventory,
 5. **After merging, delete the branch** (GitHub offers a button), and everyone runs `git pull` on `main`.
 6. **Pull `main` into your branch often** if it lives more than a day or two, so conflicts stay small.
 
-### Backend: who uses whom
+## How the code fits together
+
+| Folder | What's in it |
+|---|---|
+| `backend/game/` | Game logic with no drawing: the player, levels, combat, rest, potions, upgrades, leaderboard. The folder name is from Sprint 1; no server runs it now. |
+| `backend/equations/` | The math questions, plus the hints and wrong-answer explanations for them |
+| `src/` | The Konva app: `main.ts`, the shared `GameSession`, and one folder per screen in `src/screens/` |
+| `frontend/src/` | The hint and wrong-answer popups, which draw on top of a screen |
+| `public/` | Images, music and sound effects |
+| `tests/` | Vitest tests; screen tests run in jsdom with `vitest-canvas-mock` |
+
+### Game logic: who uses whom
 
 | File | Uses | What it gives others |
 |---|---|---|
-| `server.ts` | `app.ts` | Starts the server |
-| `app.ts` | the 3 route files | Serves `frontend/` and mounts the `/api` routes |
-| `routes/*.ts` | `runStore`, `GameManager` | The URLs (see API below) |
-| `runStore.ts` | `GameState` | `create()` → new run id, `get(id)` → that run's GameState |
-| `GameState.ts` | `Player`, `Level` | The data for one game: `player`, `level`, `gameOver`, and `toJSON()` for the frontend. (Combat adds `combat` for the fight in progress.) |
+| `GameState.ts` | `Player`, `Level`, `PotionLab` | The data for one game: `player`, `level`, `gameOver`, the fight in progress (`combat`), this level's `upgradeMinigame` and `potionLabForLevel()` |
 | `GameManager.ts` | `Level` | The game flow: `requireCurrentStop()`, `finishCombat()`, `finishRest()` (see below) |
 | `Level.ts` | `LevelNode` | 3 combat stops + 1 rest stop: `currentNode()`, `currentIndex`, `completeCurrent()`, `isComplete()` |
 | `LevelNode.ts` | (nothing) | One stop: `type` (`"combat"` or `"rest"`), `difficulty` (= level number), `cleared` |
-| `Combat.ts` | `EquationFactory` | `currentQuestion()`, `submitAnswer(answer)` → right/wrong, HPs, and win/lose/still fighting |
-| `RestStop.ts` | (nothing) | `rest(player)` → heals the player to full |
-| `Player.ts` | `Health` | `hp`, `maxHp`, `attack`, `defense` (0 to <1, the fraction of damage blocked), `takeDamage()` (applies defense, at least 1 damage per hit), `healFull()`, `isDead()` |
+| `Combat.ts` | `Player`, `Monster`, `EquationFactory`, `Potion` | `currentQuestion()`, `resolveAnswer(answer, questionId)` → right/wrong, HPs, potion effects and win/lose/ongoing, `startNextQuestion()`, `usePotion(index)` |
+| `RestStop.ts` | `GameManager` | Entering rest heals the player to full; remembers that the player entered |
+| `RestMenu.ts` | `RestStop`, `GameManager` | The three rest choices: upgrade minigame, potion lab, or leave (which calls `finishRest()`) |
+| `UpgradeMinigame.ts` | `EquationFactory` | One 60-second times-table round: timer, answer checking, `hasEarnedUpgrade()` |
+| `UpgradeManager.ts` | `UpgradeMinigame`, `GameManager` | `startUpgradeMinigame(state)` and `claimUpgrade(state)`; one upgrade per level |
+| `PotionLab.ts` | `EquationFactory`, `Potion` | One brewing attempt per level: choose type and recipe, get a PEMDAS equation, `submit(answer)` adds a potion to the inventory |
+| `Potion.ts` | (nothing) | Potion types (healing, strength, poison), their effects, and display names |
+| `Player.ts` | `Health`, `Potion` | `hp`, `maxHp`, `attack`, `defense` (0 to <1, the fraction of damage blocked), `inventory`, `takeDamage()`, `heal()`, `healFull()`, `applyUpgrade()`, `isDead()` |
 | `Health.ts` | (nothing) | Current and max HP that stay between 0 and max: `value`, `max`, `updateHealth()`, `healFull()`, `isZero()` |
 | `Monster.ts` | `Health` | Enemy HP and attack; `BasicMonster` extends `Monster` |
-| `EquationFactory.ts` | the 3 equation classes | `create(difficulty)` → a random equation |
-| Each equation class | `RandomEquation` | `getEquation()`, `getAnswer()`, `checkAnswer()`, `getExplanation()` |
+| `Leaderboard/FloorLeaderboard.ts` | (nothing) | `recordGame(floor)` and `getSorted()`: the highest floor cleared in each finished game |
+| `EquationFactory.ts` | the 3 equation classes | `getEquation({ type: "Combat" \| "Potion" \| "Upgrade" }, difficulty)` → a random equation |
+| Each equation class | `RandomEquation` | `getEquation()`, `getAnswer()`, `getType()`, `checkAnswer()` |
+| `hints/*`, `wrongAnswerExplanation/*` | `equationUtils` | Step-by-step hints and worked solutions for long multiplication and long division, and a PEMDAS explanation |
 
 ### Game flow (GameManager)
 
-A level is `[⚔, ⚔, ⚔, 🏕]`. Combat and rest never change the level directly; they call GameManager, which checks the action fits the current stop and throws `GameFlowError` if it doesn't (routes can turn that into a 409).
+A level is `[⚔, ⚔, ⚔, 🏕]`. Combat and rest never change the level directly; they call GameManager, which checks the action fits the current stop and throws `GameFlowError` if it doesn't.
 
 | Function | Who calls it | What it does |
 |---|---|---|
-| `requireCurrentStop(state, type)` | Combat and rest routes, before doing anything | Returns the current stop if it's the right type (use `node.difficulty` for the fight) |
-| `finishCombat(state, "win" \| "lose")` | Combat route, when a fight ends | Win → next stop. Lose → `gameOver = true` |
-| `finishRest(state)` | Rest route, when the player picks Continue | Clears the rest stop and starts the next level (difficulty + 1). Doesn't heal; `RestStop` does that first |
+| `requireCurrentStop(state, type)` | The combat screen, `RestStop`, `RestMenu`, `UpgradeManager`, before doing anything | Returns the current stop if it's the right type (use `node.difficulty` for the fight) |
+| `finishCombat(state, "win" \| "lose")` | `CombatMainScreenController`, when a fight ends | Win → next stop. Lose → `gameOver = true` |
+| `finishRest(state)` | `RestMenu`, when the player picks Leave Rest | Clears the rest stop and starts the next level (difficulty + 1). Doesn't heal; `RestStop` does that on entry |
 
-### API (the contract between frontend and backend)
+### Screens: who uses whom
 
-| Request | Sends | Gets back |
-|---|---|---|
-| `POST /api/runs` | nothing | `{ id, player:{hp,maxHp,attack,defense}, level, currentIndex, nodes:[{type,cleared}], gameOver }` |
-| `GET /api/runs/:id` | nothing | the same state object |
-| `GET /api/runs/:id/combat` | nothing | `{ question, playerHp, enemyHp }` |
-| `POST /api/runs/:id/combat/answer` | `{ answer }` | `{ correct, playerHp, enemyHp, correctAnswer, explanation, result: "ongoing" \| "win" \| "lose" }` |
-| `POST /api/runs/:id/rest` | nothing | the new state (full HP, next level) |
-
-### Frontend: who uses whom
+Each screen in `src/screens/` has a Controller (handles clicks and calls the game logic), a View (the Konva drawing) and sometimes a Model (what the view shows).
 
 | File | Job |
 |---|---|
-| `index.html` | Loads `styles.css` and `main.ts` |
-| `main.ts` | Keeps the run id and calls `showScreen(...)` based on the latest state from the server |
-| `api.ts` | One function per route: `startRun()`, `getRun(id)`, `getQuestion(id)`, `submitAnswer(id, answer)`, `rest(id)` |
-| Each screen (`*UI.ts`) | Draws itself from the data it's given, calls `api.ts` when the player acts, then tells `main.ts` it's done |
-| `wrongAnswerExplanationPopUp.ts` | Opened by `CombatUI` when an answer comes back `correct: false` |
+| `index.html` | Holds the `#container` div and loads `src/main.ts` |
+| `src/main.ts` | Creates the Konva stage, every screen controller, both popups and the End Game button; `switchToScreen(...)` hides every screen and shows the one asked for |
+| `src/types.ts` | The `Screen` names (`menu`, `map`, `game`, `rest`, `upgrade`, `potion`, `leaderboard`, `gameover`), `View`, `ScreenController` and `ScreenSwitcher` |
+| `src/GameSession.ts` | The one `GameState` all screens share, `newGame()`, and the leaderboard |
+| `TitleScreen` | New Game → map; Leaderboard → leaderboard |
+| `LevelMapScreen` | Shows the floor, cleared stops and HP; GO! opens combat or rest |
+| `CombatMainScreen` | The fight: question, answer box, Get Hint, Explain, Potion; win → map, lose → game over |
+| `RestScreen` | Heals on entry; menu goes to upgrade, potion lab, or back to the map on the next level |
+| `UpgradeMinigameScreen`, `PotionLabScreen` | The two rest minigames; both return to rest |
+| `GameOverScreen` | Records the finished game on the leaderboard; back to the title screen |
+| `LeaderboardScreen` | Lists finished games by highest floor cleared |
+| `HintPopUpController`, `WrongAnswerPopUpController` | Opened by the combat screen (and the potion lab, for wrong answers); they draw over the current screen |
 
 ### Example: a player answers a question
 
-1. **CombatUI** → `api.submitAnswer(id, 42)`
-2. **api.ts** → `POST /api/runs/:id/combat/answer` with `{ "answer": 42 }`
-3. **routes/combat.ts** → `runStore.get(id)` → `state.combat.submitAnswer(42)`
-4. **Combat** → `equation.checkAnswer(42)`. If wrong, the player takes damage and the response includes `getAnswer()` and `getExplanation()`.
-5. If the enemy's HP reaches 0, the route calls `finishCombat(state, "win")`, which marks the stop cleared and moves to the next one.
-6. The JSON comes back → **CombatUI** updates the HP bars. If the answer was wrong, it opens the **wrong-answer popup**. If `result` is `"win"` or `"lose"`, it tells **main.ts**, which shows the map or the game-over screen.
+1. **CombatMainScreenView** reads the typed answer and calls `handleSubmitClick(42)` on **CombatMainScreenController**.
+2. The controller calls `state.combat.resolveAnswer(42, questionId)` on the shared `GameState`.
+3. **Combat** checks the answer with `equation.checkAnswer(42)`, damages the enemy (right) or the player (wrong), applies any potion effects, and returns the new HPs and `result`.
+4. The controller plays the attack animation and shows feedback. If the answer was wrong, it shows the Explain button, which opens the **wrong-answer popup**.
+5. If `result` is `"win"` or `"lose"`, the controller calls `finishCombat(state, result)`, which marks the stop cleared or sets `gameOver`. Then it calls `switchToScreen` for the map or the game-over screen.
